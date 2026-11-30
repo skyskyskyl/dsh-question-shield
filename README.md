@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-A [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness) plugin that stops your coding agent from refactoring your repo when you're just thinking out loud — and stops it from spawning random helper files you never asked for.
+Stop your coding agent from refactoring your repo when you're just thinking out loud — and stop it from spawning random helper files you never asked for.
 
 ---
 

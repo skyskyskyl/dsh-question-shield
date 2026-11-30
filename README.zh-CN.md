@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-给 [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness) 用的小插件：别再因为随口问了一句，代码库就被直接重构；也别再让 Agent 擅自生成一堆你没要过的辅助脚本和文档。
+别再因为随口问了一句，代码库就被直接重构；也别再让 Agent 擅自生成一堆你没要过的辅助脚本和文档。
 
 ---
 
