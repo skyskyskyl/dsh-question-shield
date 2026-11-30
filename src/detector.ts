@@ -17,7 +17,7 @@ const DIRECTIVES: readonly RegExp[] = [
   /^\s*(?:implement|refactor\s+this|fix\s+it|write\s+a|create\s+a|go\s+ahead)\b/i,
 ]
 const CREATE_INTENT: readonly RegExp[] = [
-  /新建|创建|生成文件|加(?:一个|个)文件|写(?:一个|个)(?:脚本|文件|模块|测试)|初始化|建(?:一个|个)文件/,
+  /新建|创建|生成(?!环境)|导出|保存为|另存为|加(?:一个|个)文件|写(?:一个|个)(?:脚本|文件|模块|测试)|初始化|建(?:一个|个)文件|(?:再)?(?:出|做|写)一?[套份篇张]/,
   /\b(?:create|new\s+file|add\s+a?\s*file|generate|scaffold|init|initialize|write\s+a\s+(?:new\s+)?(?:file|script|module|test))\b/i,
 ]
 

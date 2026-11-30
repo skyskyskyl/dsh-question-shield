@@ -51,6 +51,8 @@ describe('hasFileCreateIntent', () => {
     assert.equal(hasFileCreateIntent('帮我新建一个 utils.ts', 'src/utils.ts'), true)
     assert.equal(hasFileCreateIntent('写个脚本验证一下', 'scripts/check.mjs'), true)
     assert.equal(hasFileCreateIntent('加个文件放配置', 'src/conf.ts'), true)
+    assert.equal(hasFileCreateIntent('你再出一套题，记得要根据之前的题', 'quizJ.html'), true)
+    assert.equal(hasFileCreateIntent('生成一份测试报告', 'report.md'), true)
     assert.equal(hasFileCreateIntent('创建一个测试脚本', 'scripts/test.sh'), true)
     assert.equal(hasFileCreateIntent('Please create a new helper module', 'src/helper.ts'), true)
     assert.equal(hasFileCreateIntent('Scaffold the config file', 'config.json'), true)

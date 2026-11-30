@@ -107,7 +107,7 @@ export function apply(ctx: Context, rawConfig: Config = {}): void {
           return {
             kind: 'deny',
             reason: `[Question Shield] Blocked unsolicited file creation: "${target}". `
-              + 'The user did not ask to create a new file. Please edit existing files instead, or ask the user for confirmation first.',
+              + 'The user did not ask to create a new file. Ask the user for confirmation before creating it, or edit the relevant existing file if appropriate.',
           }
         }
       }
