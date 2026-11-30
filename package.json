@@ -37,7 +37,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js",
-    "prepare": "pnpm run build"
+    "prepare": "tsc -p tsconfig.build.json"
   },
   "engines": {
     "dsh": ">=0.2.0-0"
