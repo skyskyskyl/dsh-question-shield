@@ -27,6 +27,7 @@ describe('isExploratoryQuestion', () => {
     assert.equal(isExploratoryQuestion('能不能现在帮我把这个函数改成异步？'), false)
     assert.equal(isExploratoryQuestion('Can you please refactor this function?'), false)
     assert.equal(isExploratoryQuestion('Could you fix this bug now?'), false)
+    assert.equal(isExploratoryQuestion('Would you fix this bug?'), false)
     assert.equal(isExploratoryQuestion('帮我实现一下缓存层？'), false)
   })
 
@@ -48,6 +49,8 @@ describe('isExploratoryQuestion', () => {
 describe('hasFileCreateIntent', () => {
   it('detects explicit Chinese and English file creation requests', () => {
     assert.equal(hasFileCreateIntent('帮我新建一个 utils.ts', 'src/utils.ts'), true)
+    assert.equal(hasFileCreateIntent('写个脚本验证一下', 'scripts/check.mjs'), true)
+    assert.equal(hasFileCreateIntent('加个文件放配置', 'src/conf.ts'), true)
     assert.equal(hasFileCreateIntent('创建一个测试脚本', 'scripts/test.sh'), true)
     assert.equal(hasFileCreateIntent('Please create a new helper module', 'src/helper.ts'), true)
     assert.equal(hasFileCreateIntent('Scaffold the config file', 'config.json'), true)

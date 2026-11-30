@@ -22,7 +22,7 @@ export const QUESTION_SHIELD_NOTICE =
   '[Question Shield] The user is asking an exploratory question, not issuing a modification command. '
   + 'Analyze trade-offs and answer objectively. Do NOT modify or create files unless explicitly confirmed.'
 
-interface TurnState { isQuestionTurn: boolean; userText: string }
+interface TurnState { isQuestionTurn: boolean; userText: string; noticeInjected: boolean }
 interface MutationInfo { mutates: boolean; createCandidates: string[]; explicitCreate: boolean }
 
 const pickPath = (raw: unknown): string | undefined => {
@@ -66,8 +66,9 @@ export function apply(ctx: Context, rawConfig: Config = {}): void {
     let injectNotice = false
     if (userText) {
       const isQuestionTurn = cfg.enableQuestionShield && isExploratoryQuestion(userText, patterns)
-      turnStates.set(agent, { isQuestionTurn, userText })
-      injectNotice = isQuestionTurn
+      const prev = turnStates.get(agent)
+      injectNotice = isQuestionTurn && !(prev?.isQuestionTurn && prev.noticeInjected)
+      turnStates.set(agent, { isQuestionTurn, userText, noticeInjected: isQuestionTurn })
     }
     const decision = await next()
     if (!injectNotice || decision.kind !== 'enter') return decision

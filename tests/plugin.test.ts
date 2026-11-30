@@ -104,10 +104,32 @@ describe('dsh-question-shield plugin', () => {
 
     // Next turn: explicit directive clears the lock
     const directiveStep = await runPreStep(ctx, agent, ['能不能现在帮我把这个函数改成异步？'])
-    assert.equal(directiveStep.kind, 'enter')
-    assert.equal(directiveStep.messages.length, 1)
+    expect_allow: {
+      assert.equal(directiveStep.kind, 'enter')
+      assert.equal(directiveStep.messages.length, 1)
+    }
 
     assert.equal((await runPreTool(ctx, makeExec('edit', { file_path: join(tempDir, 'existing.ts') }, agent))).kind, 'allow')
+  })
+
+  it('deduplicates notice on consecutive question turns while keeping read-only lock', async () => {
+    await mountPlugin(ctx)
+    const agent = makeAgent()
+
+    const q1 = await runPreStep(ctx, agent, ['是不是改成异步会更好？'])
+    assert.equal(q1.kind, 'enter')
+    assert.equal(q1.messages.length, 2)
+
+    const q2 = await runPreStep(ctx, agent, ['那内存占用呢？'])
+    assert.equal(q2.kind, 'enter')
+    assert.equal(q2.messages.length, 1)
+    assert.equal((await runPreTool(ctx, makeExec('edit', { file_path: join(tempDir, 'existing.ts') }, agent))).kind, 'deny')
+
+    // After a directive turn resets state, a new question turn injects again
+    await runPreStep(ctx, agent, ['帮我改一下 existing.ts'])
+    const q3 = await runPreStep(ctx, agent, ['还需要加锁吗？'])
+    assert.equal(q3.kind, 'enter')
+    assert.equal(q3.messages.length, 2)
   })
 
   it('allows editing existing files on normal turns but blocks unsolicited new file creation', async () => {

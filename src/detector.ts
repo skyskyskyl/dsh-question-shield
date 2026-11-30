@@ -12,12 +12,12 @@ const DIRECTIVES: readonly RegExp[] = [
   /(?:请|麻烦)(?:你)?(?:把|改|修改|重构|实现|写|修复|创建|新建|执行|删)/,
   /^\s*(?:写一个|写个|新建|创建|实现|重构|修复|修改|执行|删除|加上)/,
   /\b(?:please|go ahead(?:\s+and)?|just)\s+(?:implement|refactor|fix|write|create|update|edit|change|modify|add|delete|remove)\b/i,
-  /\b(?:can|could)\s+you\s+(?:please\s+)?(?:now\s+)?(?:implement|refactor|fix|write|create|update|edit|change|modify|add|delete|remove)\b/i,
+  /\b(?:can|could|would)\s+you\s+(?:please\s+)?(?:now\s+)?(?:implement|refactor|fix|write|create|update|edit|change|modify|add|delete|remove)\b/i,
   /\bhelp\s+me\s+(?:implement|refactor|fix|write|create|update|edit|change|modify)\b/i,
   /^\s*(?:implement|refactor\s+this|fix\s+it|write\s+a|create\s+a|go\s+ahead)\b/i,
 ]
 const CREATE_INTENT: readonly RegExp[] = [
-  /新建|创建|生成文件|加一个?文件|写一个?(?:脚本|文件|模块|测试)|初始化|建一个?文件/,
+  /新建|创建|生成文件|加(?:一个|个)文件|写(?:一个|个)(?:脚本|文件|模块|测试)|初始化|建(?:一个|个)文件/,
   /\b(?:create|new\s+file|add\s+a?\s*file|generate|scaffold|init|initialize|write\s+a\s+(?:new\s+)?(?:file|script|module|test))\b/i,
 ]
 
