@@ -1,0 +1,63 @@
+{
+  "name": "dsh-question-shield",
+  "version": "0.1.0",
+  "description": "Lightweight DeepSeek Harness plugin that shields exploratory questions from premature code edits and blocks unsolicited file creation.",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "plugin",
+    "agent",
+    "guardrail",
+    "question-shield"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js",
+    "prepare": "pnpm run build"
+  },
+  "engines": {
+    "dsh": ">=0.2.0-0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.19.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.0",
+    "@deepseek-ai/dsh-agent": ">=0.2.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.2.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/dsh-agent": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-llm": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-tools": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-working-directory": "0.2.3-alpha.3",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}
