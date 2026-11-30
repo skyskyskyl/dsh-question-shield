@@ -7,10 +7,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@deepseek-ai/schemastery':
-        specifier: ^3.19.0
-        version: 3.19.0
     devDependencies:
       '@deepseek-ai/cordis':
         specifier: ^4.1.0
@@ -27,6 +23,9 @@ importers:
       '@deepseek-ai/dsh-working-directory':
         specifier: 0.2.3-alpha.3
         version: 0.2.3-alpha.3(732b8e3d0d804aa81a0b70688212295d)
+      '@deepseek-ai/schemastery':
+        specifier: ^3.19.0
+        version: 3.19.0
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.7
