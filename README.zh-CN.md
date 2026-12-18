@@ -67,15 +67,20 @@ agent>
 
 ---
 
+## 兼容性
+
+- **DeepSeek Harness (`dsh`)**：支持 `0.2.x`（`>=0.2.0-0`）与 `0.3.x`（含 `0.3.0-alpha.*`、`0.3.0-rc.*`，已在 `0.3.0-rc.4` 下验证）。
+- **预构建包**：Release tarball 内含预编译的 `lib/` 与 `cordis.patch.yml`，不包含安装期构建脚本（`prepare` / `postinstall`），`dsh plugin add` 无需配置 `allowBuilds`。
+
+---
+
 ## 安装
 
-### 通过 GitHub 直接安装到 DSH Profile
+### 通过预构建 Release 包安装到 DSH Profile
 
 ```sh
-dsh plugin --profile default add github:skyskyskyl/dsh-question-shield
+dsh plugin --profile default add https://github.com/skyskyskyl/dsh-question-shield/releases/download/v0.2.0/dsh-question-shield-0.2.0.tgz
 ```
-
-> **提示（pnpm >= 10）：** 从 Git 安装时会执行 `prepare` 脚本编译 TypeScript。若首次安装时 pnpm 拦截了构建脚本，按提示在对应 profile 的 `pnpm-workspace.yaml` 中加入 `allowBuilds: { dsh-question-shield: true }` 后重新执行 `dsh plugin add` 即可。
 
 ### 或本地克隆并通过 `--patch` 加载
 
@@ -116,6 +121,8 @@ dsh --patch ./question-shield.patch.yml
         allowCreatePatterns:
           - "**/*.test.ts"
           - "tmp/**"
+        extraWriteTools:
+          - "mcp_fs_write"
         customQuestionPatterns:
           - "\\bbrainstorm\\b"
         customDirectivePatterns:
@@ -128,6 +135,7 @@ dsh --patch ./question-shield.patch.yml
 | `strictReadOnlyOnQuestion` | `boolean` | `true` | 提问回合硬拦截所有文件写入/编辑/补丁工具。 |
 | `guardUnsolicitedFileCreate` | `boolean` | `true` | 拦截未经明确要求或点名的“新建文件”操作。 |
 | `allowCreatePatterns` | `string[]` | `[]` | 允许自由新建文件的路径 glob 白名单（支持 `*`、`**`、`?`）。 |
+| `extraWriteTools` | `string[]` | `[]` | 额外纳入提问锁定与新建拦截范围的自定义/MCP 写文件工具名列表。 |
 | `customQuestionPatterns` | `string[]` | `[]` | 自定义扩展探讨型提问正则（不区分大小写）。 |
 | `customDirectivePatterns` | `string[]` | `[]` | 自定义扩展明确指令排除正则（命中时不触发护栏）。 |
 
@@ -141,9 +149,9 @@ dsh --patch ./question-shield.patch.yml
    - 仅在当轮 `messages` 末尾追加一句 `[Question Shield]` 约束提示，不修改 System Prompt 前缀，不影响 Prompt Cache。
    - 通过 `WeakMap<Agent, TurnState>` 按 Agent 隔离状态：同一回合后续 step 保持锁定，下一轮新指令自动解锁。
 2. **`tools/pre-execute` 钩子**：
-   - 拦截 DSH 内置文件变更工具（`write`、`edit`、`apply_patch` 以及 `str_replace_editor` 的非 `view` 操作）。
+   - 拦截 DSH 内置文件变更工具（`write`、`edit`、`apply_patch`、`str_replace_editor` 的非 `view` 操作）以及 `extraWriteTools` 中配置的扩展写工具。
    - 若处于提问回合且 `strictReadOnlyOnQuestion: true`，直接返回 `deny` 提示模型先说明方案并等待确认。
-   - 若处于普通回合且 `guardUnsolicitedFileCreate: true`，检查目标路径在本地文件系统是否尚不存在；若用户既未表达新建意图、也未点名该文件名、且不在 `allowCreatePatterns` 白名单中，则直接拦截。
+   - 若处于普通回合且 `guardUnsolicitedFileCreate: true`，检查 `create` / `*** Add File:` / `*** Move to:` 目标路径，以及本地执行下 `write` / `extraWriteTools` 目标路径在磁盘上是否尚不存在；若用户既未表达新建意图、也未点名该文件名、且不在 `allowCreatePatterns` 白名单中，则直接拦截。
 
 ---
 

@@ -18,6 +18,25 @@ describe('isExploratoryQuestion', () => {
     assert.equal(isExploratoryQuestion('Could we consider using WeakMap here'), true)
   })
 
+  it('triggers on multi-sentence inputs when a sentence asks a question', () => {
+    assert.equal(isExploratoryQuestion('Would it be better to use Redis? Not sure about memory overhead.'), true)
+    assert.equal(isExploratoryQuestion('Is Redis fast enough? Not sure about memory overhead.'), true)
+    assert.equal(isExploratoryQuestion('是不是改成异步更好？我有点担心调用链太长。'), true)
+    assert.equal(isExploratoryQuestion('内存占用高吗？我看不太准。'), true)
+    assert.equal(isExploratoryQuestion('Check https://example.com?a=1 and inspect auth.ts'), false)
+    assert.equal(isExploratoryQuestion('Check `a ? b : c` in auth.ts.'), false)
+  })
+
+  it('distinguishes read-only organizing polite requests from mutation directives', () => {
+    assert.equal(isExploratoryQuestion('帮我把遇到的问题列出来好吗？'), true)
+    assert.equal(isExploratoryQuestion('请把这两个方案的优缺点对比一下好吗？'), true)
+    assert.equal(isExploratoryQuestion('现在帮我分析一下这个架构是不是合理？'), true)
+    assert.equal(isExploratoryQuestion('Can you list the issues in auth.ts?'), true)
+    assert.equal(isExploratoryQuestion('帮我把这个函数改成异步好吗？'), false)
+    assert.equal(isExploratoryQuestion('请把 config.ts 里的超时时间修改一下'), false)
+    assert.equal(isExploratoryQuestion('Why is this slow? Please fix the auth timeout.'), false)
+  })
+
   it('triggers on mixed Chinese-English exploratory questions', () => {
     assert.equal(isExploratoryQuestion('这里是不是用 WeakMap 会更好？'), true)
     assert.equal(isExploratoryQuestion('What if 我们把 config 拆出来？'), true)
@@ -39,10 +58,19 @@ describe('isExploratoryQuestion', () => {
     assert.equal(isExploratoryQuestion('写一个解析器'), false)
   })
 
-  it('supports custom question and directive regex patterns', () => {
+  it('supports custom question and directive regex patterns and fails loud on invalid regex', () => {
     const patterns = compilePatterns(['\\bbrainstorm\\b'], ['\\bship it\\b'])
     assert.equal(isExploratoryQuestion('Let us brainstorm caching options', patterns), true)
     assert.equal(isExploratoryQuestion('Should we ship it?', patterns), false)
+
+    assert.throws(
+      () => compilePatterns(['[unclosed']),
+      /question-shield: invalid regex in customQuestionPatterns\[0\]/,
+    )
+    assert.throws(
+      () => compilePatterns([], ['(unclosed']),
+      /question-shield: invalid regex in customDirectivePatterns\[0\]/,
+    )
   })
 })
 
@@ -56,18 +84,23 @@ describe('hasFileCreateIntent', () => {
     assert.equal(hasFileCreateIntent('创建一个测试脚本', 'scripts/test.sh'), true)
     assert.equal(hasFileCreateIntent('Please create a new helper module', 'src/helper.ts'), true)
     assert.equal(hasFileCreateIntent('Scaffold the config file', 'config.json'), true)
+    assert.equal(hasFileCreateIntent('Export the metrics to a markdown summary', 'summary.md'), true)
+    assert.equal(hasFileCreateIntent('Save this as a standalone report', 'out.txt'), true)
   })
 
   it('allows creating a file explicitly named by the user', () => {
     assert.equal(hasFileCreateIntent('把公共方法拆到 utils.ts 里', 'src/utils.ts'), true)
     assert.equal(hasFileCreateIntent('Put the schema in `src/schema.ts`', 'src/schema.ts'), true)
+    assert.equal(hasFileCreateIntent('把配置写进config.ts里', 'src/config.ts'), true)
+    assert.equal(hasFileCreateIntent('Put it in config.ts.', 'config.ts'), true)
   })
 
   it('blocks unsolicited file creation when neither intent nor filename matches', () => {
-    assert.equal(hasFileCreateIntent('修复一下登录超时的问题', 'scripts/debug-helper.ts'), false)
+    assert.equal(hasFileCreateIntent('修复一下登录超时的问题', 'scripts/debug_helper.mjs'), false)
     assert.equal(hasFileCreateIntent('Fix the timeout bug in auth', 'NOTES.md'), false)
-    // Boundary check: "data.ts" must not match "a.ts"
+    // Boundary check: "data.ts" must not match "a.ts", and "config.ts.bak" must not match "config.ts"
     assert.equal(hasFileCreateIntent('Update data.ts to fix parsing', 'a.ts'), false)
+    assert.equal(hasFileCreateIntent('Check config.ts.bak before editing', 'config.ts'), false)
   })
 })
 

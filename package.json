@@ -1,6 +1,6 @@
 {
   "name": "dsh-question-shield",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lightweight DeepSeek Harness plugin that shields exploratory questions from premature code edits and blocks unsolicited file creation.",
   "license": "MIT",
   "type": "module",
@@ -40,22 +40,28 @@
     "prepack": "tsc -p tsconfig.build.json"
   },
   "engines": {
-    "dsh": ">=0.2.0-0"
+    "dsh": ">=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5 || >=0.2.5-0 <0.2.6 || ^0.2.0 || >=0.3.0-0 <0.3.1 || >=0.3.1-0 <0.3.2 || >=0.3.2-0 <0.3.3 || >=0.3.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.0",
-    "@deepseek-ai/schemastery": "^3.19.0",
-    "@deepseek-ai/dsh-agent": "^0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5",
-    "@deepseek-ai/dsh-llm": "^0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5",
-    "@deepseek-ai/dsh-tools": "^0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5"
+    "@deepseek-ai/cordis": "^4.0.0 || >=4.2.0-0 <4.3.0",
+    "@deepseek-ai/schemastery": "^3.19.0 || >=3.20.0-0 <3.21.0",
+    "@deepseek-ai/dsh-agent": "^0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5 || >=0.2.5-0 <0.2.6 || ^0.3.0 || >=0.3.0-0 <0.3.1 || >=0.3.1-0 <0.3.2 || >=0.3.2-0 <0.3.3",
+    "@deepseek-ai/dsh-llm": "^0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5 || >=0.2.5-0 <0.2.6 || ^0.3.0 || >=0.3.0-0 <0.3.1 || >=0.3.1-0 <0.3.2 || >=0.3.2-0 <0.3.3",
+    "@deepseek-ai/dsh-tools": "^0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5 || >=0.2.5-0 <0.2.6 || ^0.3.0 || >=0.3.0-0 <0.3.1 || >=0.3.1-0 <0.3.2 || >=0.3.2-0 <0.3.3",
+    "@deepseek-ai/dsh-working-directory": "^0.2.0 || >=0.2.0-0 <0.2.1 || >=0.2.1-0 <0.2.2 || >=0.2.2-0 <0.2.3 || >=0.2.3-0 <0.2.4 || >=0.2.4-0 <0.2.5 || >=0.2.5-0 <0.2.6 || ^0.3.0 || >=0.3.0-0 <0.3.1 || >=0.3.1-0 <0.3.2 || >=0.3.2-0 <0.3.3"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-working-directory": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/schemastery": "^3.19.0",
-    "@deepseek-ai/dsh-agent": "0.2.3-alpha.3",
-    "@deepseek-ai/dsh-llm": "0.2.3-alpha.3",
-    "@deepseek-ai/dsh-tools": "0.2.3-alpha.3",
-    "@deepseek-ai/dsh-working-directory": "0.2.3-alpha.3",
+    "@deepseek-ai/cordis": "^4.2.1",
+    "@deepseek-ai/schemastery": "^3.20.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.4",
     "@types/node": "^22.0.0",
     "typescript": "^5.8.0"
   }

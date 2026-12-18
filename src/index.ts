@@ -31,8 +31,12 @@ const pickPath = (raw: unknown): string | undefined => {
   return typeof val === 'string' && val.trim() ? val.trim() : undefined
 }
 
-export function inspectFileMutation(toolName: string, rawArgs: unknown): MutationInfo {
-  if (toolName === 'write' || toolName === 'write_file' || toolName === 'create_file') {
+export function inspectFileMutation(
+  toolName: string,
+  rawArgs: unknown,
+  extraWriteTools: readonly string[] = [],
+): MutationInfo {
+  if (toolName === 'write' || toolName === 'write_file' || toolName === 'create_file' || extraWriteTools.includes(toolName)) {
     const p = pickPath(rawArgs)
     return { mutates: true, createCandidates: p ? [p] : [], explicitCreate: toolName === 'create_file' }
   }
@@ -43,7 +47,8 @@ export function inspectFileMutation(toolName: string, rawArgs: unknown): Mutatio
     const input = rawArgs && typeof rawArgs === 'object' && typeof (rawArgs as Record<string, unknown>).input === 'string'
       ? (rawArgs as Record<string, string>).input : ''
     const added = [...input.matchAll(/^\*\*\*\s+Add File:\s*(.+)$/gm)].map(m => m[1].trim()).filter(Boolean)
-    return { mutates: true, createCandidates: added, explicitCreate: added.length > 0 }
+    const moved = [...input.matchAll(/^\*\*\*\s+Move to:\s*(.+)$/gm)].map(m => m[1].trim()).filter(Boolean)
+    return { mutates: true, createCandidates: [...added, ...moved], explicitCreate: added.length > 0 }
   }
   if (toolName === 'str_replace_editor') {
     const cmd = rawArgs && typeof rawArgs === 'object' ? (rawArgs as Record<string, unknown>).command : ''
@@ -57,6 +62,7 @@ export function inspectFileMutation(toolName: string, rawArgs: unknown): Mutatio
 
 export function apply(ctx: Context, rawConfig: Config = {}): void {
   const cfg = resolveConfig(rawConfig)
+  const extraWriteTools = cfg.extraWriteTools.map(t => t.trim()).filter(Boolean)
   const patterns = compilePatterns(cfg.customQuestionPatterns, cfg.customDirectivePatterns)
   const turnStates = new WeakMap<Agent, TurnState>()
 
@@ -85,7 +91,7 @@ export function apply(ctx: Context, rawConfig: Config = {}): void {
   })
 
   ctx.on('tools/pre-execute', async (exec: ToolExecution, next): Promise<PreToolDecision> => {
-    const mutation = inspectFileMutation(exec.name, exec.arguments)
+    const mutation = inspectFileMutation(exec.name, exec.arguments, extraWriteTools)
     if (!mutation.mutates) return next()
 
     const state = exec.agent ? turnStates.get(exec.agent) : undefined
@@ -98,12 +104,19 @@ export function apply(ctx: Context, rawConfig: Config = {}): void {
     }
 
     if (cfg.guardUnsolicitedFileCreate && mutation.createCandidates.length > 0) {
-      const wd = ctx.get('workingDirectory')
-      const cwd = (wd && exec.agent ? await wd.ensure(exec.agent, exec.signal) : undefined) ?? process.cwd()
+      let cwd: string | undefined
       for (const target of mutation.createCandidates) {
         if (matchesAnyGlob(target, cfg.allowCreatePatterns)) continue
-        const fullPath = isAbsolute(target) ? target : resolve(cwd, target)
-        if ((mutation.explicitCreate || !existsSync(fullPath)) && !hasFileCreateIntent(state?.userText ?? '', target)) {
+        let isNewFile = mutation.explicitCreate
+        if (!isNewFile && !exec.host) {
+          if (cwd === undefined) {
+            const wd = ctx.get('workingDirectory')
+            cwd = (wd && exec.agent ? await wd.ensure(exec.agent, exec.signal) : undefined) ?? process.cwd()
+          }
+          const fullPath = isAbsolute(target) ? target : resolve(cwd, target)
+          isNewFile = !existsSync(fullPath)
+        }
+        if (isNewFile && !hasFileCreateIntent(state?.userText ?? '', target)) {
           return {
             kind: 'deny',
             reason: `[Question Shield] Blocked unsolicited file creation: "${target}". `

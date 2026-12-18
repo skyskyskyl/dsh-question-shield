@@ -200,4 +200,61 @@ describe('dsh-question-shield plugin', () => {
     const created = await runPreTool(ctx, makeExec('write', { file_path: join(tempDir, 'brand-new.ts'), content: 'export {}' }, agent))
     assert.equal(created.kind, 'allow')
   })
+
+  it('skips local existsSync on non-local exec.host while still blocking explicit creates', async () => {
+    await mountPlugin(ctx)
+    const agent = makeAgent()
+    const host = { id: 'ssh-dev' as never, cwd: '/remote/repo' }
+
+    await runPreStep(ctx, agent, ['帮我修改一下 remote.ts'])
+
+    const remoteWrite = await runPreTool(ctx, {
+      ...makeExec('write', { file_path: 'remote.ts', content: 'export const ok = true\n' }, agent),
+      host,
+    })
+    assert.equal(remoteWrite.kind, 'allow')
+
+    const remoteAdd = await runPreTool(ctx, {
+      ...makeExec('apply_patch', { input: '*** Begin Patch\n*** Add File: unsolicited.ts\n+x\n*** End Patch' }, agent),
+      host,
+    })
+    assert.equal(remoteAdd.kind, 'deny')
+    assert.match(remoteAdd.reason, /Ask the user for confirmation before creating it/)
+  })
+
+  it('blocks custom extraWriteTools on question turns and guards unsolicited creates', async () => {
+    await mountPlugin(ctx, { extraWriteTools: ['mcp_fs_write'] })
+    const agent = makeAgent()
+
+    await runPreStep(ctx, agent, ['帮我把遇到的问题列出来好吗？'])
+    const blockedOnQ = await runPreTool(ctx, makeExec('mcp_fs_write', { path: join(tempDir, 'existing.ts') }, agent))
+    assert.equal(blockedOnQ.kind, 'deny')
+    assert.match(blockedOnQ.reason, /\[Question Shield\]/)
+
+    await runPreStep(ctx, agent, ['帮我修复 existing.ts'])
+    const existingAllowed = await runPreTool(ctx, makeExec('mcp_fs_write', { path: join(tempDir, 'existing.ts') }, agent))
+    assert.equal(existingAllowed.kind, 'allow')
+
+    const newBlocked = await runPreTool(ctx, makeExec('mcp_fs_write', { path: join(tempDir, 'NOTES.md') }, agent))
+    assert.equal(newBlocked.kind, 'deny')
+    assert.match(newBlocked.reason, /Ask the user for confirmation before creating it/)
+  })
+
+  it('guards apply_patch *** Move to: against unsolicited new file creation', async () => {
+    await mountPlugin(ctx)
+    const agent = makeAgent()
+
+    await runPreStep(ctx, agent, ['帮我修复一下 existing.ts 里的逻辑'])
+    const unsolicitedMove = await runPreTool(ctx, makeExec('apply_patch', {
+      input: `*** Begin Patch\n*** Update File: existing.ts\n*** Move to: ${join(tempDir, 'renamed-unsolicited.ts')}\n*** End Patch`,
+    }, agent))
+    assert.equal(unsolicitedMove.kind, 'deny')
+    assert.match(unsolicitedMove.reason, /Ask the user for confirmation before creating it/)
+
+    await runPreStep(ctx, agent, ['帮我把 existing.ts 重命名为 moved.ts'])
+    const requestedMove = await runPreTool(ctx, makeExec('apply_patch', {
+      input: `*** Begin Patch\n*** Update File: existing.ts\n*** Move to: ${join(tempDir, 'moved.ts')}\n*** End Patch`,
+    }, agent))
+    assert.equal(requestedMove.kind, 'allow')
+  })
 })

@@ -67,15 +67,20 @@ In **Speech Act Theory**, *"Would it be better to refactor this?"* and *"是不�
 
 ---
 
+## Compatibility
+
+- **DeepSeek Harness (`dsh`)**: `0.2.x` (`>=0.2.0-0`) and `0.3.x` (including `0.3.0-alpha.*` and `0.3.0-rc.*`, verified against `0.3.0-rc.4`).
+- **Prebuilt tarball**: Ships compiled `lib/` and `cordis.patch.yml` with no install-time build scripts (`prepare` / `postinstall`), so `dsh plugin add` works without `allowBuilds`.
+
+---
+
 ## Installation
 
-### Install from GitHub into a DSH profile
+### Install prebuilt tarball into a DSH profile
 
 ```sh
-dsh plugin --profile default add github:skyskyskyl/dsh-question-shield
+dsh plugin --profile default add https://github.com/skyskyskyl/dsh-question-shield/releases/download/v0.2.0/dsh-question-shield-0.2.0.tgz
 ```
-
-> **Note (pnpm >= 10):** Git installs run `prepare` to compile TypeScript. If pnpm blocks the build script on first install, allow `dsh-question-shield` in your profile's `pnpm-workspace.yaml` (`allowBuilds: { dsh-question-shield: true }`) and re-run `dsh plugin add`.
 
 ### Or load locally via `--patch`
 
@@ -116,6 +121,8 @@ All options are optional with sensible defaults. Override them in your profile's
         allowCreatePatterns:
           - "**/*.test.ts"
           - "tmp/**"
+        extraWriteTools:
+          - "mcp_fs_write"
         customQuestionPatterns:
           - "\\bbrainstorm\\b"
         customDirectivePatterns:
@@ -128,6 +135,7 @@ All options are optional with sensible defaults. Override them in your profile's
 | `strictReadOnlyOnQuestion` | `boolean` | `true` | Hard-block file mutation tools during a detected question turn. |
 | `guardUnsolicitedFileCreate` | `boolean` | `true` | Block creating non-existent files unless explicitly requested or named by the user. |
 | `allowCreatePatterns` | `string[]` | `[]` | Glob whitelist (`*`, `**`, `?`) for paths allowed to be created freely. |
+| `extraWriteTools` | `string[]` | `[]` | Additional custom or MCP write tool names to include under question-turn and file-creation guards. |
 | `customQuestionPatterns` | `string[]` | `[]` | Extra regex patterns (case-insensitive) treated as exploratory question cues. |
 | `customDirectivePatterns` | `string[]` | `[]` | Extra regex patterns (case-insensitive) that override question detection as directives. |
 
@@ -141,9 +149,9 @@ All options are optional with sensible defaults. Override them in your profile's
    - Appends a short `[Question Shield]` notice at the end of the current turn's `messages` without touching the system prompt prefix, so Prompt Cache stays warm.
    - Tracks per-agent turn state in a `WeakMap<Agent, TurnState>` so follow-up tool steps stay guarded and new directive turns immediately unlock.
 2. **`tools/pre-execute` hook**:
-   - Intercepts built-in DSH file mutation tools (`write`, `edit`, `apply_patch`, and non-`view` `str_replace_editor` commands).
+   - Intercepts built-in DSH file mutation tools (`write`, `edit`, `apply_patch`, non-`view` `str_replace_editor` commands) plus any tools listed in `extraWriteTools`.
    - During a question turn with `strictReadOnlyOnQuestion: true`, denies mutations and tells the model to explain trade-offs first.
-   - During normal turns with `guardUnsolicitedFileCreate: true`, checks if the target path does not yet exist on disk; unless the user asked to create a file, directly named the file, or the path matches `allowCreatePatterns`, the creation is denied.
+   - During normal turns with `guardUnsolicitedFileCreate: true`, checks `create` / `*** Add File:` / `*** Move to:` targets and (on local executions) whether `write` / `extraWriteTools` targets already exist; unless the user asked to create a file, directly named the file, or the path matches `allowCreatePatterns`, the creation is denied.
 
 ---
 
